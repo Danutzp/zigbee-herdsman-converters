@@ -89,21 +89,44 @@ const definitions: Definition[] = [
         exposes: [e.vibration(), e.battery_low(), e.tamper()],
     },
     {
-        zigbeeModel: ['MCT-302 SMA'],
+        fingerprint: [
+            {
+                type: 'EndDevice',
+                manufacturerID: 4418,
+                endpoints: [
+                    {
+                        endpointID: 1,
+                        profileID: 260,
+                        deviceID: 1026,
+                        inputClusters: ['genBasic', 'genPowerCfg', 'ssIasZone'],
+                        outputClusters: ['genOta'],
+                    },
+                ],
+            },
+        ],
         model: 'MCT-302 SMA',
         vendor: 'Visonic',
-        description: 'Magnetic door & window contact sensor',
-        fromZigbee: [fz.ias_contact_alarm_1, fz.temperature, fz.battery, fz.ignore_zclversion_read],
+        description: 'Magnetic door/window sensor',
+        fromZigbee: [fz.ias_contact_alarm_1, fz.temperature, fz.battery],
         toZigbee: [],
-        meta: {battery: {voltageToPercentage: '3V_2100'}},
-        configure: async (device, coordinatorEndpoint) => {
+        exposes: [
+            e.contact(),
+            e.battery_low(),
+            e.tamper(),
+            e.temperature(),
+            e.battery(),
+        ],
+        meta: {
+            battery: {voltageToPercentage: '3V_2100'},
+            configureKey: 1,
+        },
+        configure: async (device, coordinatorEndpoint, logger) => {
             const endpoint = device.getEndpoint(1);
             await reporting.bind(endpoint, coordinatorEndpoint, ['msTemperatureMeasurement', 'genPowerCfg']);
             await reporting.temperature(endpoint);
             await reporting.batteryVoltage(endpoint);
         },
-        exposes: [e.contact(), e.battery_low(), e.tamper(), e.temperature(), e.battery()],
+    },
 ];
 
-export default definitions;
 module.exports = definitions;
