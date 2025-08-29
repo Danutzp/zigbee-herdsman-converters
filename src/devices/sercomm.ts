@@ -149,11 +149,29 @@ const definitions = [
     },
     {
         zigbeeModel: ['SZ-WTD03N-CZ3'],
-        model: 'SZ-WTD03N-CZ3',
-        vendor: 'Sercomm Corp.',
-        description: 'Water leak detector',
-        extend: [m.battery(), m.temperature(), m.iasZoneAlarm({"zoneType":"generic","zoneAttributes":["alarm_1","alarm_2","tamper","battery_low"]})],
-        meta: {},
+    model: 'SZ-WTD03N-CZ3',
+    vendor: 'Sercomm',
+    description: 'Sercomm Zigbee water leak sensor',
+    fromZigbee: [fz.ias_water_leak_alarm_1],
+    toZigbee: [],
+    exposes: [
+        exposes.binary('water_leak', ea.STATE, true, false).withDescription('Water leak detected'),
+        exposes.binary('tamper', ea.STATE, true, false).withDescription('Tamper alarm'),
+    ],
+    meta: {
+        disableDefaultResponse: true,
+        disableReporting: true, // prevents Z2M from trying to configure genPowerCfg
+    },
+    configure: async (device, coordinatorEndpoint, logger) => {
+        const endpoint = device.getEndpoint(1);
+        try {
+            await endpoint.bind('ssIasZone', coordinatorEndpoint);
+            await endpoint.write('ssIasZone', {
+                cieAddr: coordinatorEndpoint.deviceIeeeAddress,
+            });
+        } catch (e) {
+            logger.warn(`Configure failed for ${device.ieeeAddr}: ${e.message}`);
+        }
     },
 ];
 
